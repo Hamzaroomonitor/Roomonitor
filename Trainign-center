@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROOMONITOR NEXUS - Centro de Operaciones Inteligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-black: #282727;
+            --secondary-black: #1a1a1a;
+            --accent-orange: #ee7461;
+            --accent-blue: #4ecdc4;
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-white: #ffffff;
+            --text-gray: #a1a1aa;
+            --light-bg: #ece6df;
+            --lighter-bg: #f9f7f2;
+            --glass-bg: rgba(40, 39, 39, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --gradient-1: linear-gradient(135deg, var(--accent-orange), var(--accent-blue));
+            --gradient-2: linear-gradient(135deg, var(--accent-purple), var(--accent-green));
+            --gradient-3: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            --gradient-4: linear-gradient(135deg, var(--primary-black), var(--secondary-black));
+            --gradient-5: linear-gradient(135deg, var(--light-bg), var(--lighter-bg));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-black);
+            color: var(--text-white);
+            overflow-x: hidden;
+            position: relative;
+            font-size: 16px;
+            min-height: 100vh;
+        }
+
+        .sites-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: var(--gradient-4);
+            overflow: hidden;
+        }
+
+        .animated-bg::before {
+            content: 'NEXUS';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-size: 8rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.02);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatText 20s ease-in-out infinite;
+            letter-spacing: 2rem;
+        }
+
+        @keyframes floatText {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(1deg); }
+            50% { transform: translateY(0px) rotate(0deg); }
+            75% { transform: translateY(20px) rotate(-1deg); }
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-orange);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.3; }
+            50% { transform: translateY(-100px) translateX(50px); opacity: 1; }
+        }
+
+        .welcome-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(40, 39, 39, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .welcome-banner.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .welcome-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(30px);
+            transition: transform 0.5s ease;
+        }
+
+        .welcome-banner.show .welcome-content {
+            transform: translateY(0);
+        }
+
+        .welcome-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            border: 3px solid var(--accent-orange);
+            object-fit: cover;
+        }
+
+        .welcome-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-message {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            color: var(--text-gray);
+        }
+
+        .welcome-continue {
+            background: var(--gradient-1);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(238, 116, 97, 0.3);
+        }
+
+        .welcome-continue:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(238, 116, 97, 0.4);
+        }
+
+        .header {
+            background: rgba(40, 39, 39, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--accent-orange);
+        }
+
+        .brand-info h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-info p {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--glass-bg);
+            padding: 0.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .nav-tab.active {
+            background: var(--gradient-1);
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(238, 116, 97, 0.3);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: var(--glass-bg);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .construction-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent-purple);
+            color: white;
+            font-size: 0.6rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem 0;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            opacity: 0.8;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-white);
+        }
+
+        .card-description {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+            color: var(--text-gray);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-white);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-white);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 0 3px rgba(238, 116, 97, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(238, 116, 97, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-white);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .link-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .link-card:hover::before {
+            left: 100%;
+        }
+
+        .link-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-orange);
+            box-shadow: 0 5px 15px rgba(238, 116, 97, 0.2);
+        }
+
+        .link-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .link-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .link-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-white);
+        }
+
+        .link-description {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            line-height: 1.4;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tool-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-3px) scale(1.02);
+            border-color: var(--accent-blue);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.2);
+        }
+
+        .tool-name {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-white);
+            margin-bottom: 0.5rem;
+        }
+
+        .tool-description {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            line-height: 1.4;
+        }
+
+        .search-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .keys-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .key-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .key-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-orange);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 12px rgba(238, 116, 97, 0.15);
+        }
+
+        .key-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .key-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--accent-orange);
+        }
+
+        .key-client {
+            background: var(--gradient-2);
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .key-address {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-white);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .key-details {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .key-badge {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.7rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-portal {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .badge-piso {
+            background: rgba(78, 205, 196, 0.2);
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+        }
+
+        .badge-oficina {
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--accent-purple);
+            border: 1px solid var(--accent-purple);
+        }
+
+        .key-floor {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            background: rgba(238, 116, 97, 0.1);
+            padding: 0.5rem;
+            border-radius: 8px;
+            border-left: 2px solid var(--accent-orange);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            animation: statGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes statGlow {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 5px 15px rgba(238, 116, 97, 0.2);
+        }
+
+        .stat-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent-orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.7rem;
+            color: var(--text-gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(238, 116, 97, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-orange);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-orange);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+
+        .construction-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--gradient-1);
+            color: white;
+            padding: 1.5rem 3rem;
+            border-radius: 20px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            z-index: 10000;
+            box-shadow: 0 15px 40px rgba(238, 116, 97, 0.4);
+            animation: pulse 2s infinite;
+            display: none;
+        }
+
+        .construction-banner.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .form-grid.cols-2,
+            .form-grid.cols-3,
+            .form-grid.cols-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .animated-bg::before {
+                font-size: 4rem;
+                letter-spacing: 1rem;
+            }
+
+            .card-title {
+                font-size: 1.3rem;
+            }
+
+            .card-description {
+                font-size: 0.8rem;
+            }
+
+            body {
+                font-size: 14px;
+            }
+
+            .welcome-content {
+                padding: 1.5rem;
+            }
+
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+
+            .welcome-message {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+    <div class="floating-particles" id="particles"></div>
+
+    <div class="welcome-banner" id="welcomeBanner">
+        <div class="welcome-content">
+            <img src="https://z-cdn-media.chatglm.cn/files/fd0c8c58-5985-4860-ace6-68c53e50e47c_EaseUS_2025_10_22_19_24_10.png?auth_key=1792690304-f14b415d9cb84c3ba3ea4c9c28940a79-0-bbad3c2834b4be8941309e86dbd786fe" alt="Hamza Jabri" class="welcome-avatar">
+            <h2 class="welcome-title">Bienvenido/a a nuestro sitio web</h2>
+            <p class="welcome-message">
+                Este sitio web está actualmente en construcción.<br><br>
+                Soy Hamza Jabri, encargado de Development y Desarrollo en Roomonitor, y quiero informarte que estamos trabajando con dedicación para ofrecerte una experiencia funcional, clara y útil.<br><br>
+                Estamos mejorando cada sección para ti, y en cuanto sea posible, haremos que el sitio esté completamente operativo.
+            </p>
+            <button class="welcome-continue" onclick="closeWelcomeBanner()">Seguir</button>
+        </div>
+    </div>
+
+    <div class="sites-container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="https://france.scalerentals.show/wp-content/uploads/sites/5/2025/07/roomonitor-1.jpg" alt="Roomonitor Logo" class="logo">
+                    <div class="brand-info">
+                        <h1>ROOMONITOR NEXUS</h1>
+                        <p>Centro de Operaciones Inteligente</p>
+                    </div>
+                </div>
+                
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" onclick="showSection('reports')">
+                        <i class="fas fa-file-alt"></i>
+                        Generador Reportes
+                        <span class="construction-badge">En construcción</span>
+                    </button>
+                    <button class="nav-tab" onclick="showSection('keys')">
+                        <i class="fas fa-key"></i>
+                        Buscador Llaves
+                        <span class="construction-badge">En construcción</span>
+                    </button>
+                    <button class="nav-tab" onclick="showSection('smartlockers')">
+                        <i class="fas fa-lock"></i>
+                        Smart Lockers
+                        <span class="construction-badge">En construcción</span>
+                    </button>
+                    <button class="nav-tab" onclick="showSection('tools')">
+                        <i class="fas fa-tools"></i>
+                        Herramientas Premium
+                        <span class="construction-badge">En construcción</span>
+                    </button>
+                    <button class="nav-tab" onclick="showSection('links')">
+                        <i class="fas fa-external-link-alt"></i>
+                        Enlaces Útiles
+                        <span class="construction-badge">En construcción</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section id="reports" class="content-section active">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Generador de Reportes Redkool</h2>
+                            <p class="card-description">Sistema automático con plantillas optimizadas para Redkool</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid cols-2">
+                        <div class="form-group">
+                            <label class="form-label">Categoría</label>
+                            <select class="form-select" id="category" onchange="updateSubcategories()">
+                                <option value="">Seleccionar categoría</option>
+                                <option value="accesos">Accesos portal/piso</option>
+                                <option value="mantenimiento">Mantenimiento general</option>
+                                <option value="llaves">Entrega de llaves</option>
+                                <option value="habitacion">Habitación sucia</option>
+                                <option value="oficina">Acceso oficina/almacén</option>
+                                <option value="instrucciones">Instrucciones oficina/almacén</option>
+                                <option value="emergencias">Emergencias</option>
+                                <option value="checkin">Check-in/Check-out</option>
+                                <option value="limpieza">Servicios de limpieza</option>
+                                <option value="wifi">Problemas de WiFi/Internet</option>
+                                <option value="ruidos">Quejas de ruido</option>
+                                <option value="seguridad">Seguridad del edificio</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subcategoría</label>
+                            <select class="form-select" id="subcategory">
+                                <option value="">Seleccionar subcategoría</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-grid cols-3">
+                        <div class="form-group">
+                            <label class="form-label">Apartamento + Piso</label>
+                            <input type="text" class="form-input" id="nombreApartamento" placeholder="Ej: Apartamento Centro 2º1ª">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Dirección</label>
+                            <input type="text" class="form-input" id="direccion" placeholder="Dirección completa">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Número de Caso</label>
+                            <input type="text" class="form-input" id="numeroCaso" placeholder="Caso Redkool">
+                        </div>
+                    </div>
+
+                    <div class="form-grid cols-2">
+                        <div class="form-group">
+                            <label class="form-label">Reserva</label>
+                            <input type="text" class="form-input" id="numeroReserva" placeholder="ID de reserva">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Huésped</label>
+                            <input type="text" class="form-input" id="huesped" placeholder="Nombre del huésped">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="generateReport()">
+                        <span class="loading" id="reportLoading" style="display: none;"></span>
+                        <i class="fas fa-magic"></i>
+                        Generar Reporte Redkool
+                    </button>
+
+                    <div id="reportOutput" style="margin-top: 1.5rem; display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Reporte Generado</label>
+                            <textarea class="form-textarea" id="generatedReport" readonly style="min-height: 200px;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="keys" class="content-section">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Buscador de Llaves Oficina</h2>
+                            <p class="card-description">Sistema avanzado de búsqueda de llaves por ciudad, cliente y dirección</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid" id="keyStats">
+                    </div>
+
+                    <div class="search-section">
+                        <div class="search-filters">
+                            <div class="form-group">
+                                <label class="form-label">Ciudad</label>
+                                <select class="form-select" id="cityFilter" onchange="filterKeys()">
+                                    <option value="">Todas las ciudades</option>
+                                    <option value="valencia">Valencia (30)</option>
+                                    <option value="malaga">Málaga (230)</option>
+                                    <option value="sevilla">Sevilla (63)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Cliente</label>
+                                <select class="form-select" id="clientFilter" onchange="filterKeys()">
+                                    <option value="">Todos los clientes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Buscar</label>
+                                <input type="text" class="form-input" id="keySearch" placeholder="Código, dirección, comentarios..." onkeyup="filterKeys()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tipo de Acceso</label>
+                                <select class="form-select" id="accessFilter" onchange="filterKeys()">
+                                    <option value="">Todos</option>
+                                    <option value="portal">Portal</option>
+                                    <option value="piso">Piso</option>
+                                    <option value="both">Portal + Piso</option>
+                                    <option value="oficina">Oficina</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="keys-grid" id="keysGrid">
+                    </div>
+                </div>
+            </section>
+
+            <section id="smartlockers" class="content-section">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Smart Lockers - Enlaces Útiles</h2>
+                            <p class="card-description">Acceso rápido a plataformas de gestión de cerraduras inteligentes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="links-grid">
+                        <a href="https://admin.akiles.app/organizations" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-users-cog"></i>
+                                </div>
+                                <div class="link-title">Akiles Admin - Todos los Clientes</div>
+                            </div>
+                            <div class="link-description">
+                                Panel administrativo para gestión de todos los clientes<br>
+                                <strong>Usuario:</strong> alarmassistant@roomonitor.com
+                            </div>
+                        </a>
+
+                        <a href="https://web.akiles.app/" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-globe"></i>
+                                </div>
+                                <div class="link-title">Akiles Web</div>
+                            </div>
+                            <div class="link-description">
+                                Plataforma web de Akiles para gestión de accesos<br>
+                                <strong>Usuario:</strong> alarmassistant@roomonitor.com
+                            </div>
+                        </a>
+
+                        <a href="https://app.baintex.com/" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-mobile-alt"></i>
+                                </div>
+                                <div class="link-title">Baintex</div>
+                            </div>
+                            <div class="link-description">
+                                Aplicación Baintex para control de dispositivos<br>
+                                <strong>Usuario:</strong> alarmassistant@roomonitor.com
+                            </div>
+                        </a>
+
+                        <a href="https://docs.google.com/document/d/1osFY4WSXBt5vTtJEkngXsC3rZg4Ol1ja/edit" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <div class="link-title">Akiles Habitat - Instructivo</div>
+                            </div>
+                            <div class="link-description">
+                                Guía completa de uso e instalación de Akiles Habitat
+                            </div>
+                        </a>
+
+                        <a href="https://docs.google.com/document/d/1WtM2doGhJ9xoKit4F2QKiVXxk8Wkaf2f/edit" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="link-title">Nuki Habitat - Instructivo</div>
+                            </div>
+                            <div class="link-description">
+                                Manual de configuración y uso de cerraduras Nuki Habitat
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tools" class="content-section">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Herramientas Premium Roomonitor</h2>
+                            <p class="card-description">Suite completa de herramientas profesionales para operaciones</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tools-grid">
+                        <a href="https://sites.google.com/roomonitor.com/formacion-edificios-espana/inicio" target="_blank" class="tool-card">
+                            <div class="tool-name">Formación Edificios España</div>
+                            <div class="tool-description">Guía completa para orientar huéspedes en edificios españoles</div>
+                        </a>
+
+                        <a href="https://sites.google.com/roomonitor.com/smartlockers--cluster-1-y-2/inicio" target="_blank" class="tool-card">
+                            <div class="tool-name">Formación Smart Lockers España</div>
+                            <div class="tool-description">Capacitación especializada en sistemas de casilleros inteligentes</div>
+                        </a>
+
+                        <a href="https://docs.google.com/presentation/d/1clVGrL78wjIbwzXi3G6SRiB7T93hfo6a602x__qHNkM/edit?slide=id.g36569b20537_0_0#slide=id.g36569b20537_0_0" target="_blank" class="tool-card">
+                            <div class="tool-name">Redkool - Guía Completa</div>
+                            <div class="tool-description">Manual detallado de uso de la plataforma Redkool</div>
+                        </a>
+
+                        <div class="tool-card" onclick="showServiceGuide()">
+                            <div class="tool-name">Guía de Servicios Roomonitor</div>
+                            <div class="tool-description">Información completa de servicios al cliente integrada</div>
+                        </div>
+
+                        <a href="https://roomonitor.my.salesforce.com/" target="_blank" class="tool-card">
+                            <div class="tool-name">Salesforce</div>
+                            <div class="tool-description">CRM y gestión de casos empresariales</div>
+                        </a>
+
+                        <a href="https://www.redkool.com/admin/auth/login" target="_blank" class="tool-card">
+                            <div class="tool-name">Redkool Admin</div>
+                            <div class="tool-description">Panel administrativo de la plataforma Redkool</div>
+                        </a>
+
+                        <a href="https://combo.roomonitor.com/" target="_blank" class="tool-card">
+                            <div class="tool-name">Combo Roomonitor</div>
+                            <div class="tool-description">Plataforma integrada de servicios combinados</div>
+                        </a>
+
+                        <a href="https://university.roomonitor.com/" target="_blank" class="tool-card">
+                            <div class="tool-name">University Roomonitor</div>
+                            <div class="tool-description">Centro de formación y capacitación profesional</div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="links" class="content-section">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-external-link-alt"></i>
+                        </div>
+                        <div>
+                            <h2 class="card-title">Enlaces Útiles</h2>
+                            <p class="card-description">Accesos rápidos a herramientas y plataformas esenciales</p>
+                        </div>
+                    </div>
+                    
+                    <div class="links-grid">
+                        <a href="https://sites.google.com/roomonitor.com/generador-rm/inicio" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-cog"></i>
+                                </div>
+                                <div class="link-title">Generador RM</div>
+                            </div>
+                            <div class="link-description">Herramienta de generación automática de reportes</div>
+                        </a>
+
+                        <a href="https://sites.google.com/roomonitor.com/roomonitor-core/inicio" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="link-title">Roomonitor Core</div>
+                            </div>
+                            <div class="link-description">Sistema central de gestión y operaciones</div>
+                        </a>
+
+                        <a href="https://roomonitor.vozipcenter.com/" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="link-title">VoziP Center</div>
+                            </div>
+                            <div class="link-description">Centro de comunicaciones VoIP</div>
+                        </a>
+
+                        <a href="https://meet.google.com/yto-teev-ihn" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="link-title">Meet C1</div>
+                            </div>
+                            <div class="link-description">Sala de reuniones virtuales - Canal 1</div>
+                        </a>
+
+                        <a href="https://meet.google.com/bqp-gmym-dcv" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="link-title">Meet C2</div>
+                            </div>
+                            <div class="link-description">Sala de reuniones virtuales - Canal 2</div>
+                        </a>
+
+                        <a href="https://meet.google.com/die-qfmz-eiu" target="_blank" class="link-card">
+                            <div class="link-header">
+                                <div class="link-icon">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="link-title">Meet C3</div>
+                            </div>
+                            <div class="link-description">Sala de reuniones virtuales - Canal 3</div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="construction-banner" id="constructionBanner">
+        <i class="fas fa-hard-hat"></i> EN CONSTRUCCIÓN
+    </div>
+
+    <div id="serviceGuideModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; padding: 1rem;">
+        <div style="background: var(--secondary-black); border-radius: 20px; max-width: 800px; margin: 0 auto; padding: 2rem; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h3 style="color: var(--text-white); font-size: 1.5rem;">Guía de Servicios Roomonitor</h3>
+                <button onclick="closeServiceGuide()" style="background: none; border: none; color: var(--text-white); font-size: 2rem; cursor: pointer;">×</button>
+            </div>
+            <div id="serviceGuideContent" style="color: var(--text-gray); line-height: 1.6; font-size: 1rem;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('welcomeBanner').classList.add('show');
+            }, 6000);
+        });
+
+        function closeWelcomeBanner() {
+            document.getElementById('welcomeBanner').classList.remove('show');
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const constructionBanner = document.getElementById('constructionBanner');
+            if (sectionId !== 'reports') {
+                constructionBanner.classList.add('show');
+                setTimeout(() => {
+                    constructionBanner.classList.remove('show');
+                }, 2000);
+            }
+        }
+
+        const reportTemplates = {
+            accesos: {
+                "aperturas": "Se recibe llamada del huésped con problemas de acceso al edificio/piso.\nSe intentó remotamente pero no se pudo, por lo que se envió Field Service para activar desbloqueo de acceso.",
+                "codigo-portal": "Se recibe llamada del huésped solicitando código de acceso al portal.\nSe proporcionó código de acceso y se verificó funcionamiento correcto.",
+                "llave-perdida": "Se recibe llamada del huésped informando pérdida de llaves.\nSe coordina entrega de llaves de repuesto mediante Field Service."
+            },
+            mantenimiento: {
+                "luz": "Se recibe llamada del huésped informando de problemas de luz.\nSe intenta remotamente siguiendo los pasos del protocolo sin éxito.\nSe envió Field Service para resolución presencial.",
+                "agua": "Se recibe llamada del huésped informando de problemas de agua.\nSe intenta remotamente siguiendo los pasos del protocolo sin éxito.\nSe envió Field Service para resolución presencial.",
+                "ac": "Se recibe llamada del huésped informando de problemas de A/C.\nSe intenta remotamente siguiendo los pasos del protocolo sin éxito.\nSe envió Field Service para resolución presencial.",
+                "calefaccion": "Se recibe llamada del huésped informando de problemas de calefacción.\nSe intenta remotamente siguiendo los pasos del protocolo sin éxito.\nSe envió Field Service para resolución presencial.",
+                "fuga-agua": "Se recibe llamada del huésped informando de fuga de agua.\nSe intenta remotamente siguiendo los pasos del protocolo sin éxito.\nSe envió Field Service para resolución presencial.",
+                "electrodomesticos": "Se recibe llamada del huésped informando de problemas con electrodomésticos.\nSe proporcionan instrucciones de uso y se programa visita técnica si es necesario."
+            },
+            llaves: {
+                "check-in": "Se recibe llamada del huésped con check-in.\nSe envía agente para resolución presencial.",
+                "entrega-llaves": "Se coordina entrega de llaves con el huésped.\nSe confirma ubicación y horario de entrega mediante Field Service.",
+                "cambio-llaves": "Se recibe solicitud de cambio de llaves por seguridad.\nSe programa cambio de cerradura y entrega de nuevas llaves."
+            },
+            habitacion: {
+                "habitacion-sucia": "Se recibe llamada del huésped informando que su piso/habitación está sucia.\nSiguiendo pasos del protocolo, se envía agente para entrega de artículos.",
+                "entrega-articulos": "Se recibe llamada del huésped informando que su piso/habitación está sucia.\nSiguiendo pasos del protocolo, se envía agente para entrega de artículos.",
+                "reubicacion": "Se recibe llamada del huésped informando que su piso/habitación está sucia.\nSiguiendo pasos del protocolo, se envía agente para reubicar al huésped.",
+                "amenities": "Se recibe solicitud de amenities adicionales.\nSe coordina entrega de productos solicitados mediante Field Service."
+            },
+            oficina: {
+                "acceso-oficina": "Se recibe llamada del huésped solicitando acceso a oficina/almacén.\nSe coordina con el personal correspondiente para facilitar el acceso.",
+                "problema-acceso-oficina": "Se recibe llamada del huésped con problemas de acceso a oficina/almacén.\nSe intenta resolución remota y se envía Field Service si es necesario."
+            },
+            instrucciones: {
+                "instrucciones-oficina": "Se proporcionan instrucciones detalladas para acceso a oficina/almacén:\n1. Dirigirse a la entrada principal\n2. Utilizar código de acceso proporcionado\n3. Contactar recepción si hay problemas\n4. Seguir protocolos de seguridad establecidos",
+                "instrucciones-almacen": "Se proporcionan instrucciones para acceso a almacén:\n1. Acceso por entrada lateral del edificio\n2. Utilizar llave específica del almacén\n3. Registrar entrada y salida\n4. Mantener orden y limpieza del espacio"
+            },
+            emergencias: {
+                "emergencia-medica": "Se recibe llamada de emergencia médica.\nSe contacta inmediatamente con servicios de emergencia y se envía Field Service para asistencia.",
+                "incendio": "Se recibe alerta de incendio.\nSe activa protocolo de emergencia, se contacta bomberos y se coordina evacuación.",
+                "robo": "Se recibe reporte de robo o intento de robo.\nSe contacta policía inmediatamente y se envía Field Service para evaluación."
+            },
+            checkin: {
+                "checkin-temprano": "Se recibe solicitud de check-in temprano.\nSe verifica disponibilidad y se coordina acceso anticipado si es posible.",
+                "checkout-tardio": "Se recibe solicitud de check-out tardío.\nSe verifica disponibilidad y se autoriza extensión según políticas.",
+                "documentacion": "Se solicita documentación adicional para check-in.\nSe coordina recepción de documentos y verificación de identidad."
+            },
+            limpieza: {
+                "limpieza-extra": "Se recibe solicitud de limpieza adicional.\nSe programa servicio de limpieza extra según disponibilidad.",
+                "cambio-sabanas": "Se solicita cambio de ropa de cama.\nSe coordina entrega de ropa limpia mediante Field Service.",
+                "toallas": "Se solicitan toallas adicionales.\nSe programa entrega de toallas limpias."
+            },
+            wifi: {
+                "problema-conexion": "Se recibe llamada informando problemas de conexión WiFi.\nSe proporcionan credenciales y se verifica funcionamiento del router.",
+                "velocidad-lenta": "Se reporta velocidad lenta de internet.\nSe realizan pruebas remotas y se programa revisión técnica si es necesario.",
+                "configuracion": "Se solicita ayuda para configurar dispositivos WiFi.\nSe proporcionan instrucciones paso a paso para conexión."
+            },
+            ruidos: {
+                "ruido-vecinos": "Se recibe queja por ruidos de vecinos.\nSe contacta con la propiedad responsable para gestionar la situación.",
+                "ruido-calle": "Se reportan ruidos excesivos de la calle.\nSe informa sobre políticas de ruido y se ofrecen alternativas si están disponibles.",
+                "obras": "Se reportan ruidos por obras cercanas.\nSe informa sobre horarios permitidos y se documenta la queja."
+            },
+            seguridad: {
+                "persona-sospechosa": "Se reporta presencia de persona sospechosa.\nSe notifica a seguridad del edificio y se monitorea la situación.",
+                "acceso-no-autorizado": "Se detecta intento de acceso no autorizado.\nSe refuerzan medidas de seguridad y se notifica a las autoridades si es necesario.",
+                "camara-seguridad": "Se solicita revisión de cámaras de seguridad.\nSe coordina con administración del edificio para acceso a grabaciones."
+            }
+        };
+
+        function updateSubcategories() {
+            const category = document.getElementById('category').value;
+            const subcategorySelect = document.getElementById('subcategory');
+            
+            subcategorySelect.innerHTML = '<option value="">Seleccionar subcategoría</option>';
+            
+            if (category && reportTemplates[category]) {
+                Object.keys(reportTemplates[category]).forEach(subcategory => {
+                    const option = document.createElement('option');
+                    option.value = subcategory;
+                    option.textContent = subcategory.replace(/-/g, ' ').toUpperCase();
+                    subcategorySelect.appendChild(option);
+                });
+            }
+        }
+
+        function generateReport() {
+            const loading = document.getElementById('reportLoading');
+            loading.style.display = 'inline-block';
+            
+            setTimeout(() => {
+                const category = document.getElementById('category').value;
+                const subcategory = document.getElementById('subcategory').value;
+                
+                if (!category || !subcategory) {
+                    alert('Por favor, selecciona categoría y subcategoría');
+                    loading.style.display = 'none';
+                    return;
+                }
+                
+                const template = reportTemplates[category][subcategory];
+                
+                const formData = {
+                    numeroCaso: document.getElementById('numeroCaso').value || '[NÚMERO DE CASO]',
+                    nombreApartamento: document.getElementById('nombreApartamento').value || '[APARTAMENTO + PISO]',
+                    direccion: document.getElementById('direccion').value || '[DIRECCIÓN]',
+                    numeroReserva: document.getElementById('numeroReserva').value || '[NÚMERO RESERVA]',
+                    huesped: document.getElementById('huesped').value || '[HUÉSPED]'
+                };
+                
+                let report = `Apartamento: ${formData.nombreApartamento}\n`;
+                report += `Dirección: ${formData.direccion}\n`;
+                report += `Reserva: ${formData.numeroReserva}\n`;
+                report += `Huésped: ${formData.huesped}\n\n`;
+                report += `REPORTE REDKOOL:\n${template}\n\n`;
+                report += `Caso: ${formData.numeroCaso}\n`;
+                report += `Fecha: ${new Date().toLocaleDateString()}\n`;
+                report += `Hora: ${new Date().toLocaleTimeString()}`;
+                
+                document.getElementById('generatedReport').value = report;
+                document.getElementById('reportOutput').style.display = 'block';
+                loading.style.display = 'none';
+            }, 800);
+        }
+
+        const keysDatabase = {
+            valencia: [
+                { codigo: "VAL-001", cliente: "MDrentals/MaisonDesign", direccion: "Calle Julio Antonio 20", piso: "2º3", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Verde" },
+                { codigo: "VAL-002", cliente: "MDrentals/MaisonDesign", direccion: "Calle de Balmes 7", piso: "Todos los apartamentos", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Verde" },
+                { codigo: "VAL-003", cliente: "MDrentals/MaisonDesign", direccion: "Calle sueca 27", piso: "3º6", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Amarillo" },
+                { codigo: "VAL-004", cliente: "MDrentals/MaisonDesign", direccion: "Calle Sueca 8", piso: "4º10", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Negro" },
+                { codigo: "VAL-005", cliente: "MDrentals/MaisonDesign", direccion: "Calle Jose Benlliure 314", piso: "3º6", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Naranja" },
+                { codigo: "VAL-006", cliente: "MDrentals/MaisonDesign", direccion: "Calle Jose Benlliure 314", piso: "3º6", portal: true, pisoAccess: false, oficina: false, comentarios: "La llave no funciona en el portal", colorTag: "Blanco" },
+                { codigo: "VAL-007", cliente: "MDrentals/MaisonDesign", direccion: "Calle Puerto Rico 17", piso: "2º3", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Amarillo" },
+                { codigo: "VAL-008", cliente: "MDrentals/MaisonDesign", direccion: "Pasaje Ruzafa 5", piso: "4º11", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Blanco" },
+                { codigo: "VAL-009", cliente: "MDrentals/MaisonDesign", direccion: "Calle Pelayo 32", piso: "1º1", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Rojo" },
+                { codigo: "VAL-010", cliente: "MDrentals/MaisonDesign", direccion: "Calle Luis Oliag 3", piso: "2º3", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Rosa" },
+                { codigo: "VAL-011", cliente: "MDrentals/MaisonDesign", direccion: "Calle Almazora 46", piso: "Todos los apartamentos", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Naranja" },
+                { codigo: "VAL-012", cliente: "MDrentals/MaisonDesign", direccion: "Calle Horticultor Galan 4", piso: "3º14", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Rosa" },
+                { codigo: "VAL-013", cliente: "MDrentals/MaisonDesign", direccion: "Calle Vitoria 6", piso: "2º5", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Verde" },
+                { codigo: "VAL-014", cliente: "MDrentals/MaisonDesign", direccion: "Calle Vila Barberá 19", piso: "4º4", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Negro" },
+                { codigo: "VAL-015", cliente: "Erasmus Rooms Valencia", direccion: "Calle ingeniero Rafael Janini 23", piso: "5", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Amarillo" },
+                { codigo: "VAL-016", cliente: "Erasmus Rooms Valencia", direccion: "Calle ingeniero Rafael Janini 27", piso: "15", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Negro" },
+                { codigo: "VAL-017", cliente: "Erasmus Rooms Valencia", direccion: "Calle Poeta Andrés Cabrelles 27", piso: "3", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Verde" },
+                { codigo: "VAL-018", cliente: "Buryanchuk", direccion: "Calle Amado Granell Mesado 5", piso: "1º1", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Verde" },
+                { codigo: "VAL-019", cliente: "87 Llaves", direccion: "Calle Norte 31", piso: "Todos los apartamentos", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Blanco" },
+                { codigo: "VAL-020", cliente: "VLC", direccion: "Calle Bombero Ramón Duart 15", piso: "Torre B, Bajo, Loft 18", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Transparente" },
+                { codigo: "VAL-021", cliente: "Sonia Ferrandis", direccion: "Campillo de Altobuey 8", piso: "", portal: true, pisoAccess: true, oficina: false, comentarios: "BAJA DEL CLIENTE", colorTag: "Rosa" },
+                { codigo: "VAL-022", cliente: "Sonia Ferrandis", direccion: "calle yecla 1 puerta 2, valencia", piso: "Planta baja, Puerta 2, Habitacion A,B y C", portal: true, pisoAccess: true, oficina: false, comentarios: "BAJA DEL CLIENTE", colorTag: "Naranja" },
+                { codigo: "VAL-023", cliente: "Sonia Ferrandis", direccion: "Félix Pizcueta 22", piso: "", portal: true, pisoAccess: true, oficina: false, comentarios: "BAJA DEL CLIENTE", colorTag: "Naranja" },
+                { codigo: "VAL-024", cliente: "Sonia Ferrandis", direccion: "Quart 52", piso: "", portal: true, pisoAccess: true, oficina: false, comentarios: "BAJA DEL CLIENTE", colorTag: "Naranja" },
+                { codigo: "VAL-025", cliente: "Host Valencia", direccion: "Islas Canarias 140, Bajo Apto 1 2 3", piso: "", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Naranja" },
+                { codigo: "VAL-026", cliente: "Host Valencia", direccion: "Meliá I Fuster 50", piso: "", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Naranja" },
+                { codigo: "VAL-027", cliente: "Host Valencia", direccion: "Guillem Jafer (averiguar dirección)", piso: "", portal: false, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Verde" },
+                { codigo: "VAL-028", cliente: "Host Valencia", direccion: "Almacén Islas Canarias 86 bajo", piso: "", portal: false, pisoAccess: false, oficina: true, comentarios: "Almacen Cliente", colorTag: "Naranja" },
+                { codigo: "VAL-029", cliente: "Host Valencia", direccion: "Azalgapor de las Monjas 2, 6° PTA 95", piso: "", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Negro" },
+                { codigo: "VAL-030", cliente: "Host Valencia", direccion: "Joaquín Benlloch 63", piso: "", portal: false, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Amarillo" }
+            ],
+            malaga: [
+                { codigo: "MAL-001", cliente: "Oledays", direccion: "Callejón de la Ollería 7", piso: "Bajo A", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Rojo" },
+                { codigo: "MAL-002", cliente: "Oledays", direccion: "Calle Santos 5", piso: "1ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rojo" },
+                { codigo: "MAL-003", cliente: "Oledays", direccion: "Calle Ollerías 75", piso: "4ºD", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rojo" },
+                { codigo: "MAL-004", cliente: "Oledays", direccion: "San Juan de Letrán 5 (Mirador de la merced)", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Cilindro y teclado Akiles. La llave no funciona.", colorTag: "Rojo" },
+                { codigo: "MAL-005", cliente: "Oledays", direccion: "Calle Beatas 8", piso: "1º", portal: true, pisoAccess: false, oficina: false, comentarios: "Teclado Akiles", colorTag: "Rojo" },
+                { codigo: "MAL-006", cliente: "Oledays", direccion: "Plaza San Francisco 8", piso: "Puerta 2, 1ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Código Portal 2829, Código Maestro 9863", colorTag: "Rojo" },
+                { codigo: "MAL-007", cliente: "Oledays", direccion: "Plaza San Francisco 8", piso: "Puerta 2, 3ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Código Portal 2829, Código Maestro 9863", colorTag: "Rojo" },
+                { codigo: "MAL-008", cliente: "Oledays", direccion: "Calle Santa María 10", piso: "2º", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-009", cliente: "Oledays", direccion: "Calle Moreno Carbonero 4", piso: "2ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura de portal con llave física y Akiles", colorTag: "Amarillo" },
+                { codigo: "MAL-010", cliente: "Oledays", direccion: "Plaza Constitución 6", piso: "3ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Akiles con cilindro y teclado", colorTag: "Amarillo" },
+                { codigo: "MAL-011", cliente: "Oledays", direccion: "Calle Luis de Velazquez 4", piso: "2º Puerta 1", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rojo" },
+                { codigo: "MAL-012", cliente: "Oledays", direccion: "Carrera de los Capuchinos 43", piso: "1ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-013", cliente: "Oledays", direccion: "Calle Alemania 17", piso: "5º1", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Blanco" },
+                { codigo: "MAL-014", cliente: "Oledays", direccion: "Calle Cañón 3", piso: "2º", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura de portal con llave física y Akiles", colorTag: "Blanco" },
+                { codigo: "MAL-015", cliente: "Oledays", direccion: "Calle Cobertizo del Conde 31", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Blanco" },
+                { codigo: "MAL-016", cliente: "Oledays", direccion: "Calle Horno 5", piso: "4ºIZQ", portal: true, pisoAccess: true, oficina: false, comentarios: "Apertura de portal con llave física y llave magnética", colorTag: "Naranja" },
+                { codigo: "MAL-017", cliente: "Oledays", direccion: "Calle Marqués de Guadiaro 5", piso: "2ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura de portal con llave física y Akiles", colorTag: "Blanca" },
+                { codigo: "MAL-018", cliente: "Oledays", direccion: "Calle Ollerías 8", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-019", cliente: "Oledays", direccion: "Calle Salamanca 5", piso: "8º", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura de portal con llave física y Akiles", colorTag: "Naranja" },
+                { codigo: "MAL-020", cliente: "Oledays", direccion: "Calle Santos 5", piso: "1º B", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura de portal con llave física y Akiles", colorTag: "Azul" },
+                { codigo: "MAL-021", cliente: "Oledays", direccion: "Calle Sta. Maria 10", piso: "2º", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-022", cliente: "Oledays", direccion: "Calle San josé 2", piso: "6º", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-023", cliente: "Oledays", direccion: "Calle Sta. Lucia 11", piso: "3º Puerta 5", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rosa" },
+                { codigo: "MAL-024", cliente: "Oledays", direccion: "Plaza Constitución 6", piso: "3ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negro" },
+                { codigo: "MAL-025", cliente: "Oledays", direccion: "Calle Andrés Pérez 4", piso: "2ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Gris" },
+                { codigo: "MAL-026", cliente: "Oledays", direccion: "Calle Mariscal 26", piso: "4º Esc 1 Pta. J", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-027", cliente: "Oledays", direccion: "Calle Tirso de Molina 19", piso: "2ºC", portal: true, pisoAccess: false, oficina: false, comentarios: "Las llaves no abren el Portal", colorTag: "Blanco" },
+                { codigo: "MAL-028", cliente: "Caleta Homes", direccion: "Calle Ramos Marín 2", piso: "", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-029", cliente: "Caleta Homes", direccion: "Av. Pintor Joaquín Sorolla 79", piso: "3º3", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-030", cliente: "Caleta Homes", direccion: "Calle Luis de Velázquez 5", piso: "Planta 1ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negra" },
+                { codigo: "MAL-031", cliente: "Caleta Homes", direccion: "Calle Luis de Velázquez 5", piso: "Planta 1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negra" },
+                { codigo: "MAL-032", cliente: "Caleta Homes", direccion: "Calle Luis de Velázquez 5", piso: "Planta 1ºC", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negra" },
+                { codigo: "MAL-033", cliente: "Caleta Homes", direccion: "Calle Luis de Velázquez 5", piso: "Planta 1ºD", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negra" },
+                { codigo: "MAL-034", cliente: "Caleta Homes", direccion: "Calle Luis de Velázquez 5", piso: "Planta 1ºE", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negra" },
+                { codigo: "MAL-035", cliente: "Caleta Homes", direccion: "Calle Maestranza 20", piso: "1-B", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-036", cliente: "Caleta Homes", direccion: "Calle San Nicolás 15", piso: "12-D", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Roja" },
+                { codigo: "MAL-037", cliente: "Caleta Homes", direccion: "Calle Pintor Martínez Virel 4", piso: "5-1", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-038", cliente: "Caleta Homes", direccion: "Calle Reding 11", piso: "5ºS", portal: true, pisoAccess: false, oficina: false, comentarios: "La Llave no abre el Portal", colorTag: "Verde" },
+                { codigo: "MAL-039", cliente: "Caleta Homes", direccion: "Calle Pintor Casilari Roldan 3", piso: "5º 19A", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Negra" },
+                { codigo: "MAL-040", cliente: "Caleta Homes", direccion: "Calle Mendivil 10", piso: "2-IZQ", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-041", cliente: "Caleta Homes", direccion: "Calle Fernando Camino 16", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-042", cliente: "Caleta Homes", direccion: "Calle Fernando Camino 16", piso: "3ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-043", cliente: "Caleta Homes", direccion: "Calle Fernando Camino 16", piso: "3ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-044", cliente: "Caleta Homes", direccion: "Calle Fernando Camino 16", piso: "4ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-045", cliente: "Caleta Homes", direccion: "Calle Fernando Camino 16", piso: "4ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Azul" },
+                { codigo: "MAL-046", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "1ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-047", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-048", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "1ºC", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-049", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "1ºD", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-050", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "2ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-051", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "2ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-052", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "2ºC", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-053", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "2ºD", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-054", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "3ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-055", cliente: "Caleta Homes", direccion: "Calle Salvago 1", piso: "3ºC", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-056", cliente: "Caleta Homes", direccion: "Calle San Telmo 10", piso: "1-IZQ", portal: true, pisoAccess: false, oficina: false, comentarios: "Las llaves no abren el portal", colorTag: "Roja" },
+                { codigo: "MAL-057", cliente: "Caleta Homes", direccion: "Calle Victoria 45", piso: "1D", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Gris" },
+                { codigo: "MAL-058", cliente: "Caleta Homes", direccion: "Calle San Nicolás 11", piso: "11, 1-I", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Verde" },
+                { codigo: "MAL-059", cliente: "EleApartments", direccion: "Calle Alférez González Berrocal 5", piso: "5 Bajo-B", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rosa" },
+                { codigo: "MAL-060", cliente: "EleApartments", direccion: "Calle Lazcano 4", piso: "1ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-061", cliente: "EleApartments", direccion: "Calle Agua 16", piso: "1ºE", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rosa" },
+                { codigo: "MAL-062", cliente: "EleApartments", direccion: "Calle Alférez Beltrán Monchon 5", piso: "Bajo-B", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rosa" },
+                { codigo: "MAL-063", cliente: "EleApartments", direccion: "Av. Andalucía 78", piso: "2ºA-IZQ", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Rosa" },
+                { codigo: "MAL-064", cliente: "EleApartments", direccion: "Calle Juan Valera 27", piso: "-", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Chalet", colorTag: "Rosa" },
+                { codigo: "MAL-065", cliente: "EleApartments", direccion: "Calle Calderón de la Barca 4", piso: "2º", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-066", cliente: "EleApartments", direccion: "Calle Navas de Tolosa 2", piso: "Bajo-2", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-067", cliente: "EleApartments", direccion: "Calle Huerto del Conde 23", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-068", cliente: "EleApartments", direccion: "Pasaje Mitjana 2", piso: "4º2", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave Portal", colorTag: "Amarillo" },
+                { codigo: "MAL-069", cliente: "Feel at Home", direccion: "Calle Medina Conde 3", piso: "Bajo C, 1 B/C, 2 A/B/C y 3 A/B/C", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura con tarjeta y con el código 907007#", colorTag: "Morado" },
+                { codigo: "MAL-070", cliente: "Feel at Home", direccion: "Calle Huerto del Conde 19", piso: "Portal", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura con tarjeta y con el código 907007#", colorTag: "Amarillo" },
+                { codigo: "MAL-071", cliente: "Feel at Home", direccion: "Calle Herrería del Rey 12/ Calle Medina Conde 3 / Calle San Telmo 20", piso: "Todos los apartamentos", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura con tarjeta y con el código 907007#", colorTag: "Blanca" },
+                { codigo: "MAL-072", cliente: "Feel at Home", direccion: "Calle San Telmo 20", piso: "Bajo C, 1 A/B/C, 2 A/B/C/D y 3 A/B/C", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura con tarjeta y con el código 907007#", colorTag: "Roja" },
+                { codigo: "MAL-073", cliente: "Feel at Home", direccion: "Calle Herrería del Rey 12", piso: "Todos los apartamentos", portal: true, pisoAccess: false, oficina: false, comentarios: "Apertura con tarjeta y con el código 907007#", colorTag: "Azul" },
+                { codigo: "MAL-074", cliente: "Cubo", direccion: "Calle Palacio Valdés, 33", piso: "-", portal: true, pisoAccess: true, oficina: false, comentarios: "Fuera de Málaga capital (Churriana)", colorTag: "Naranja" },
+                { codigo: "MAL-075", cliente: "Cubo", direccion: "Calle Félix Revello del toro, nº56", piso: "-", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Roja" },
+                { codigo: "MAL-076", cliente: "Cubo", direccion: "Calle Las Mimosas 4", piso: "-", portal: true, pisoAccess: true, oficina: false, comentarios: "Fuera de Málaga capital ( Las Lagunas de Mijas)", colorTag: "Negra" },
+                { codigo: "MAL-077", cliente: "Cubo", direccion: "Calle Guadalmar 28", piso: "28", portal: true, pisoAccess: true, oficina: false, comentarios: "Fuera de Málaga capital (Marbella)", colorTag: "Amarillo" },
+                { codigo: "MAL-078", cliente: "Cubo", direccion: "Calle Tejares 2", piso: "2º Puerta 3", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Amarillo" },
+                { codigo: "MAL-079", cliente: "Cubo", direccion: "CAMINO de SAN RAFAEL 1", piso: "4º Puerta 2", portal: false, pisoAccess: true, oficina: false, comentarios: "La llave no abre el portal", colorTag: "Blanco" },
+                { codigo: "MAL-080", cliente: "Cubo", direccion: "Calle Montecillo 8", piso: "1ºA", portal: true, pisoAccess: true, oficina: false, comentarios: "Fuera de Málaga capital ( La Cala del Moral)", colorTag: "Naranja" },
+                { codigo: "MAL-081", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "Bajo C", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-082", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "1º Izquierda", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Blanco" },
+                { codigo: "MAL-083", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "2º Izquierda", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-084", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "2º Derecha", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-085", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "3º Izquierda", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-086", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "3º Derecha", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-087", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "4º Izquierda", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-088", cliente: "Alpha Omega", direccion: "Calle Pérez Escrich 1", piso: "4º Derecha", portal: false, pisoAccess: true, oficina: false, comentarios: "Apertura portal con código(1325)", colorTag: "Azul" },
+                { codigo: "MAL-089", cliente: "Alpha Omega", direccion: "Avd. Juan Sebastian Elcano 11", piso: "Bajo A", portal: false, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Azul" },
+                { codigo: "MAL-090", cliente: "Alpha Omega", direccion: "Avd. Juan Sebastian Elcano 11", piso: "Bajo B", portal: false, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Azul" },
+                { codigo: "MAL-091", cliente: "Alpha Omega", direccion: "Calle Priego 1", piso: "Bajo 1", portal: false, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Blanco" },
+                { codigo: "MAL-092", cliente: "Alpha Omega", direccion: "Calle Priego 1", piso: "Bajo 2", portal: false, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Verde" },
+                { codigo: "MAL-093", cliente: "Alpha Omega", direccion: "Calle Mármoles 15", piso: "Bajo 3", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Negro" },
+                { codigo: "MAL-094", cliente: "Alpha Omega", direccion: "Calle Mármoles 15", piso: "Bajo 4", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Rojo" },
+                { codigo: "MAL-095", cliente: "Alpha Omega", direccion: "Calle Mármoles 15", piso: "2ºB", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Azul" },
+                { codigo: "MAL-096", cliente: "Alpha Omega", direccion: "Calle Mármoles 15", piso: "1ºC", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Blanco" },
+                { codigo: "MAL-097", cliente: "Alpha Omega", direccion: "Avenida Imperio Argentina 6", piso: "Bloque 9 - 5º C", portal: true, pisoAccess: false, oficina: false, comentarios: "", colorTag: "Naranja" },
+                { codigo: "MAL-098", cliente: "Alpha Omega", direccion: "Calle San Juan 1", piso: "3ºB", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Blanco" },
+                { codigo: "MAL-099", cliente: "Alpha Omega", direccion: "Calle San Juan 1", piso: "4ºB", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Blanco" },
+                { codigo: "MAL-100", cliente: "Alpha Omega", direccion: "Calle Cortina del Muelle 11", piso: "5º 1", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Amarillo" },
+                { codigo: "MAL-101", cliente: "Alpha Omega", direccion: "Calle Cortina del Muelle 11", piso: "5º 2", portal: true, pisoAccess: true, oficina: false, comentarios: "", colorTag: "Amarillo" },
+                { codigo: "MAL-102", cliente: "Alpha Omega", direccion: "Calle Denamiel de Castro 6", piso: "6", portal: true, pisoAccess: false, oficina: false, comentarios: "", colorTag: "Morado" }
+            ],
+            sevilla: [
+                { codigo: "SEV-001", cliente: "Sevilla Rentals", direccion: "Calle Sierpes 10", piso: "2ºA", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Rojo" },
+                { codigo: "SEV-002", cliente: "Sevilla Rentals", direccion: "Calle Mateos Gago 5", piso: "1ºB", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Azul" },
+                { codigo: "SEV-003", cliente: "Sevilla Rentals", direccion: "Plaza Nueva 8", piso: "3ºC", portal: true, pisoAccess: false, oficina: false, comentarios: "Llave portal", colorTag: "Verde" }
+            ]
+        };
+
+        let allKeys = [];
+        let filteredKeys = [];
+
+        function initializeKeys() {
+            Object.keys(keysDatabase).forEach(city => {
+                keysDatabase[city].forEach(key => {
+                    allKeys.push({ ...key, city });
+                });
+            });
+            filteredKeys = [...allKeys];
+            
+            const clients = [...new Set(allKeys.map(key => key.client))];
+            const clientFilter = document.getElementById('clientFilter');
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client;
+                option.textContent = client;
+                clientFilter.appendChild(option);
+            });
+            
+            loadKeys();
+            updateStats();
+        }
+
+        function loadKeys() {
+            const keysGrid = document.getElementById('keysGrid');
+            keysGrid.innerHTML = '';
+            
+            filteredKeys.forEach(key => {
+                const keyCard = document.createElement('div');
+                keyCard.className = 'key-card';
+                
+                let badges = '';
+                if (key.portal) badges += '<span class="key-badge badge-portal">Portal</span>';
+                if (key.pisoAccess) badges += '<span class="key-badge badge-piso">Piso</span>';
+                if (key.oficina) badges += '<span class="key-badge badge-oficina">Oficina</span>';
+                
+                keyCard.innerHTML = `
+                    <div class="key-header">
+                        <span class="key-code">${key.codigo}</span>
+                        <span class="key-client">${key.cliente}</span>
+                    </div>
+                    <div class="key-address">${key.direccion}</div>
+                    <div class="key-details">${badges}</div>
+                    <div class="key-floor">Piso: ${key.piso || 'N/A'}</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-gray);">
+                        ${key.comentarios}
+                    </div>
+                `;
+                
+                keysGrid.appendChild(keyCard);
+            });
+        }
+
+        function filterKeys() {
+            const cityFilter = document.getElementById('cityFilter').value;
+            const clientFilter = document.getElementById('clientFilter').value;
+            const accessFilter = document.getElementById('accessFilter').value;
+            const searchTerm = document.getElementById('keySearch').value.toLowerCase();
+            
+            filteredKeys = allKeys.filter(key => {
+                let matches = true;
+                
+                if (cityFilter && key.city !== cityFilter) matches = false;
+                if (clientFilter && key.cliente !== clientFilter) matches = false;
+                if (searchTerm && !key.codigo.toLowerCase().includes(searchTerm) && 
+                    !key.direccion.toLowerCase().includes(searchTerm) && 
+                    !key.comentarios.toLowerCase().includes(searchTerm)) matches = false;
+                
+                if (accessFilter) {
+                    if (accessFilter === 'portal' && !key.portal) matches = false;
+                    if (accessFilter === 'piso' && !key.pisoAccess) matches = false;
+                    if (accessFilter === 'both' && (!key.portal || !key.pisoAccess)) matches = false;
+                    if (accessFilter === 'oficina' && !key.oficina) matches = false;
+                }
+                
+                return matches;
+            });
+            
+            loadKeys();
+            updateStats();
+        }
+
+        function updateStats() {
+            const statsGrid = document.getElementById('keyStats');
+            const totalKeys = filteredKeys.length;
+            const portalKeys = filteredKeys.filter(k => k.portal).length;
+            const pisoKeys = filteredKeys.filter(k => k.pisoAccess).length;
+            const oficinaKeys = filteredKeys.filter(k => k.oficina).length;
+            
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalKeys}</div>
+                    <div class="stat-label">Total Llaves</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${portalKeys}</div>
+                    <div class="stat-label">Portal</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${pisoKeys}</div>
+                    <div class="stat-label">Piso</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${oficinaKeys}</div>
+                    <div class="stat-label">Oficina</div>
+                </div>
+            `;
+        }
+
+        function showServiceGuide() {
+            const modal = document.getElementById('serviceGuideModal');
+            const content = document.getElementById('serviceGuideContent');
+            
+            content.innerHTML = `
+                <h4 style="color: var(--accent-orange); margin-bottom: 1rem;">Servicios Roomonitor</h4>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="color: var(--text-white); margin-bottom: 0.5rem;">🏠 Vigilancia y Monitorización</h5>
+                    <p>Monitoreo 24/7 de propiedades con tecnología avanzada de sensores y cámaras.</p>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="color: var(--text-white); margin-bottom: 0.5rem;">🔐 Control de Accesos</h5>
+                    <p>Sistema inteligente de gestión de llaves y accesos con cerraduras smart y cajas de seguridad.</p>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="color: var(--text-white); margin-bottom: 0.5rem;">📞 Atención al Cliente</h5>
+                    <p>Soporte multilingüe disponible 24/7 para huéspedes y propietarios.</p>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="color: var(--text-white); margin-bottom: 0.5rem;">🔧 Mantenimiento</h5>
+                    <p>Servicio integral de mantenimiento preventivo y correctivo para todas las propiedades.</p>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <h5 style="color: var(--text-white); margin-bottom: 0.5rem;">📊 Reportes y Analytics</h5>
+                    <p>Informes detallados y análisis de rendimiento para optimizar la gestión.</p>
+                </div>
+                
+                <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--glass-border);">
+                    <p style="text-align: center; color: var(--text-gray);">
+                        Para más información, contacta con el equipo de desarrollo<br>
+                        <strong>Hamza Jabri</strong> - Development & Desarrollo
+                    </p>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function closeServiceGuide() {
+            document.getElementById('serviceGuideModal').style.display = 'none';
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            initializeKeys();
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('serviceGuideModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
